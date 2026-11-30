@@ -1,0 +1,114 @@
+Цель: разобрать расхождения по итогам запусков.
+Вход: код (текст ниже), сценарии T01–T13, фактические выводы запусков (текст ниже).
+
+=== КОД (src/PasswordValidator.java) ===
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+public class PasswordValidator {
+
+    public static void main(String[] args) {
+        String password = readFirstLine();
+        boolean ok = true;
+
+        if (password.length() < 8 || password.length() > 16) {
+            System.out.println("LEN");
+            ok = false;
+        }
+        if (!hasUpper(password)) {
+            System.out.println("UPPER");
+            ok = false;
+        }
+        if (!hasDigit(password)) {
+            System.out.println("DIGIT");
+            ok = false;
+        }
+        if (!hasOnlyAllowed(password)) {
+            System.out.println("CHAR");
+            ok = false;
+        }
+        if (ok) {
+            System.out.println("OK");
+        }
+    }
+
+    private static String readFirstLine() {
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            String line = reader.readLine();
+            return line == null ? "" : line;
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    private static boolean hasUpper(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= 'A' && c <= 'Z') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasDigit(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '0' && c <= '9') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasOnlyAllowed(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean allowed = (c >= 'A' && c <= 'Z')
+                    || (c >= 'a' && c <= 'z')
+                    || (c >= '0' && c <= '9');
+            if (!allowed) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+=== СЦЕНАРИИ T01–T13 ===
+T01 | R03, R07 | Abcdefg1 | OK | граничный (нижняя 8)
+T02 | R03, R07 | Abcdefghijklmno1 | OK | граничный (верхняя 16)
+T03 | R03, R08 | Abcdef1 | LEN | граничный (7)
+T04 | R03, R08 | Abcdefghijklmnop1 | LEN | граничный (17)
+T05 | R04, R08 | abcdefg1 | UPPER | обычный
+T06 | R05, R08 | Abcdefgh | DIGIT | обычный
+T07 | R06, R08 | Abcdef 1 | CHAR | обычный
+T08 | R09, R03, R04, R05 | (пустая строка) | LEN / UPPER / DIGIT | граничный (пустой ввод)
+T09 | R04, R05, R08 | abc | LEN / UPPER / DIGIT | обычный
+T10 | R06, R08 | Abcdef#1 | CHAR | обычный
+T11 | R02, R10 | Abcdefg1 \n abc | OK | обычный
+T12 | R02, R06 | " Abcdefg1 " | CHAR | обычный
+T13 | R09 | (EOF, пустой ввод) | LEN / UPPER / DIGIT | граничный (нет данных)
+
+=== ФАКТИЧЕСКИЕ ВЫВОДЫ ЗАПУСКОВ (evidence/T*.log) ===
+T01 | вход: Abcdefg1 | факт: OK
+T02 | вход: Abcdefghijklmno1 | факт: OK
+T03 | вход: Abcdef1 | факт: LEN
+T04 | вход: Abcdefghijklmnop1 | факт: LEN
+T05 | вход: abcdefg1 | факт: UPPER
+T06 | вход: Abcdefgh | факт: DIGIT
+T07 | вход: Abcdef 1 | факт: CHAR
+T08 | вход: (пустая строка) | факт: LEN / UPPER / DIGIT
+T09 | вход: abc | факт: LEN / UPPER / DIGIT
+T10 | вход: Abcdef#1 | факт: CHAR
+T11 | вход: Abcdefg1 \n abc | факт: OK
+T12 | вход: " Abcdefg1 " | факт: CHAR
+T13 | вход: (EOF) | факт: LEN / UPPER / DIGIT
+
+Действие: для каждого сценария сравни ожидание и факт, отметь расхождения, предложи гипотезу причины.
+Ограничения: не правь код, только анализ.
+Выход: таблица «ID | Ожидание | Факт | Статус | Возможная причина». В конце — список требований, реализованных неявно (без сценария).
+Критерий успешности: каждый расходящийся сценарий прокомментирован.
+Неопределённость: если причина не ясна — сформулируй гипотезу и запроси дополнительный запуск.

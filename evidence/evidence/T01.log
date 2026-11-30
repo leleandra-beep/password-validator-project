@@ -1,0 +1,7 @@
+Сценарий: T01
+Требования: R03, R07
+Команда: echo "Abcdefg1" | java -cp out PasswordValidator
+Ожидание: OK
+Факт: OK
+Статус: пройдено
+Дата: <дата>
